@@ -692,8 +692,8 @@ function pick(i){sel=i;[...chips.children].forEach((b,j)=>b.setAttribute('aria-p
 const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let DB=null,US=null,byMap={},names={};
 /* Shared scores outside Claude: fill these two from Supabase (Project settings > API). */
-const SUPA_URL='',SUPA_KEY='';
-const SUP=SUPA_URL&&SUPA_KEY?{h:{apikey:SUPA_KEY,Authorization:'Bearer '+SUPA_KEY,'Content-Type':'application/json'}}:null;
+const SUPA_URL='https://dtilspumnebooazmrgcn.supabase.co',SUPA_KEY='sb_publishable_nQAVsbUR6RANAaYTPULOng_3zU5JHBn';
+const SUP=SUPA_URL&&SUPA_KEY?{h:Object.assign({apikey:SUPA_KEY,'Content-Type':'application/json'},SUPA_KEY.startsWith('sb_')?{}:{Authorization:'Bearer '+SUPA_KEY})}:null;
 async function sbPull(){
   if(!SUP)return;
   try{const r=await fetch(SUPA_URL+'/rest/v1/scores?select=char,best',{headers:SUP.h});if(!r.ok)return;const rows=await r.json();
