@@ -21,3 +21,8 @@ begin
 end $$;
 revoke all on function public.submit_score(text, integer) from public;
 grant execute on function public.submit_score(text, integer) to anon, authenticated;
+
+-- Make sure the website's public key can use these
+grant usage on schema public to anon, authenticated;
+grant select on public.scores to anon, authenticated;
+notify pgrst, 'reload schema';

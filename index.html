@@ -694,17 +694,22 @@ let DB=null,US=null,byMap={},names={};
 /* Shared scores outside Claude: fill these two from Supabase (Project settings > API). */
 const SUPA_URL='https://dtilspumnebooazmrgcn.supabase.co',SUPA_KEY='sb_publishable_nQAVsbUR6RANAaYTPULOng_3zU5JHBn';
 const SUP=SUPA_URL&&SUPA_KEY?{h:Object.assign({apikey:SUPA_KEY,'Content-Type':'application/json'},SUPA_KEY.startsWith('sb_')?{}:{Authorization:'Bearer '+SUPA_KEY})}:null;
+function sbOk(n){$('#snote').textContent='Shared scoreboard connected ('+n+' records). Scores update every few seconds.'}
+async function sbErr(what,r,e){
+  let m=e?String(e.message||e):'';if(r){m='HTTP '+r.status;try{const j=await r.json();m+=' '+(j.message||j.msg||j.error||j.hint||'')}catch(x){}}
+  $('#snote').textContent='Scoreboard '+what+' failed: '+m.slice(0,140);
+}
 async function sbPull(){
   if(!SUP)return;
-  try{const r=await fetch(SUPA_URL+'/rest/v1/scores?select=char,best',{headers:SUP.h});if(!r.ok)return;const rows=await r.json();
+  try{const r=await fetch(SUPA_URL+'/rest/v1/scores?select=char,best',{headers:SUP.h,cache:'no-store'});if(!r.ok){sbErr('read',r);return}const rows=await r.json();sbOk(rows.length);
     let ch=false;for(const v of rows){if(F.some(f=>f.n===v.char)&&typeof v.best==='number'){if(v.best>(best[v.char]||0)){best[v.char]=v.best;ch=true}SUP.r=SUP.r||{};SUP.r[v.char]=v.best}}
     for(const f of F)if((best[f.n]||0)>((SUP.r||{})[f.n]||0))sbPush(f.n,best[f.n]);
     if(ch){board();hudTxt=''}
-  }catch(e){}
+  }catch(e){sbErr('read',null,e)}
 }
 async function sbPush(n,sc){
   if(!SUP)return;
-  try{await fetch(SUPA_URL+'/rest/v1/rpc/submit_score',{method:'POST',headers:SUP.h,body:JSON.stringify({c:n,s:sc})});SUP.r=SUP.r||{};SUP.r[n]=Math.max(SUP.r[n]||0,sc)}catch(e){}
+  try{const r=await fetch(SUPA_URL+'/rest/v1/rpc/submit_score',{method:'POST',headers:SUP.h,body:JSON.stringify({c:n,s:sc})});if(!r.ok){sbErr('save',r);return}SUP.r=SUP.r||{};SUP.r[n]=Math.max(SUP.r[n]||0,sc);setTimeout(sbPull,400)}catch(e){sbErr('save',null,e)}
 }
 function board(){
   const mx=Math.max(1,...F.map(f=>best[f.n]||0));
