@@ -89,7 +89,8 @@ h1 .dim{color:transparent;-webkit-text-stroke:1.5px #fff}
 /* marquee */
 .mq{flex:none;height:clamp(84px,11vw,124px);background:#0a0a0a;border-block:1px solid #161616;overflow:hidden;display:flex;align-items:center}
 .trk{display:flex;width:max-content;animation:mq 26s linear infinite}
-.trk span{white-space:nowrap;font:800 clamp(38px,6vw,72px)/1 "Space Grotesk",sans-serif;letter-spacing:-.03em;text-transform:uppercase;padding-right:.5em;background:linear-gradient(90deg,#2a2a2a,#6b6b6b);-webkit-background-clip:text;background-clip:text;color:transparent}
+.trk span{display:flex}
+.trk b{white-space:nowrap;font:800 clamp(38px,6vw,72px)/1 "Space Grotesk",sans-serif;letter-spacing:-.03em;text-transform:uppercase;padding-right:.5em;background:linear-gradient(90deg,#2a2a2a,#6b6b6b);-webkit-background-clip:text;background-clip:text;color:transparent}
 .mq:hover .trk{animation-play-state:paused}
 @keyframes mq{to{transform:translateX(-50%)}}
 
@@ -497,7 +498,7 @@ setInterval(()=>{bi=(bi+1)%lines.length;bub.textContent=lines[bi];if(G)G.fromTo(
 
 /* ---------- marquee ---------- */
 const mt=F.map(f=>f.n).join(' ✦ ')+' ✦ ';
-$('#mqt').textContent=mt.repeat(2);$('#mqt').nextElementSibling.textContent=mt.repeat(2);
+const mh=[...F,...F].map(f=>`<b>${f.n} ✦</b>`).join('');$('#mqt').innerHTML=mh;$('#mqt').nextElementSibling.innerHTML=mh;
 
 /* ---------- character select ---------- */
 const row=$('#row');
